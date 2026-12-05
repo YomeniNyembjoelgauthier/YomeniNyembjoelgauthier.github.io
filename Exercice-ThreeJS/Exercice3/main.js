@@ -116,8 +116,6 @@ getMyPosition();
 
 
 
-
-
 async function getCountries() {
     try {
         const response = await fetch(
@@ -212,3 +210,5 @@ async function getCountries() {
 }
 
 getCountries();
+
+
