@@ -116,76 +116,99 @@ getMyPosition();
 
 
 
-
-
-
 async function getCountries() {
-    const countries = [
-        { cca2: "FR", name: { common: "France" } },
-        { cca2: "CM", name: { common: "Cameroun" } },
-        { cca2: "US", name: { common: "États-Unis" } },
-        { cca2: "CA", name: { common: "Canada" } },
-        { cca2: "BR", name: { common: "Brésil" } },
-        { cca2: "DE", name: { common: "Allemagne" } },
-        { cca2: "ES", name: { common: "Espagne" } },
-        { cca2: "IT", name: { common: "Italie" } },
-        { cca2: "JP", name: { common: "Japon" } },
-        { cca2: "MA", name: { common: "Maroc" } },
-        { cca2: "CN", name: { common: "Chine" } },
-        { cca2: "GB", name: { common: "Royaume-Uni" } },
-        { cca2: "SN", name: { common: "Sénégal" } },
-        { cca2: "CI", name: { common: "Côte d'Ivoire" } }
-    ];
-
-    console.log("Nombre de pays affichés :", countries.length);
-
-    countries.forEach((country, index) => {
-
-        const code = country.cca2;
-
-        const angle = (index / countries.length) * Math.PI * 2;
-        const rayon = 1.35;
-
-        const position = new THREE.Vector3(
-            rayon * Math.cos(angle),
-            rayon * Math.sin(angle),
-            0.2
+    try {
+        const response = await fetch(
+            "https://api.restcountries.com/countries/v5?limit=100&response_fields=names.common,codes.alpha_2,capitals",
+            {
+                headers: {
+                    "Authorization": "Bearer rc_live_a20289eb35b8444a8e945f58f266caac"
+                }
+            }
         );
 
-        const image = new Image();
-        image.crossOrigin = "anonymous";
+        if (!response.ok) {
+            throw new Error(`Erreur HTTP : ${response.status}`);
+        }
 
-        image.src = `https://flagcdn.com/w160/${code.toLowerCase()}.png`;
+        const result = await response.json();
 
-        image.onload = () => {
+       
+        const paysChoisis = [
+            "FR", "CM", "US", "CA", "BR",
+            "DE", "ES", "IT", "JP", "MA",
+            "CN", "GB", "SN", "CI"
+        ];
 
-            const texture = new THREE.Texture(image);
-            texture.colorSpace = THREE.SRGBColorSpace;
-            texture.needsUpdate = true;
+        const tousLesPays = result.data.objects;
 
-            const material = new THREE.SpriteMaterial({
-                map: texture,
-                transparent: true,
-                depthTest: false
-            });
+        const countries = paysChoisis
+            .map(code => tousLesPays.find(
+                country => country.codes?.alpha_2 === code
+            ))
+            .filter(Boolean);
 
-            const flag = new THREE.Sprite(material);
+        console.log("Nombre de pays affichés :", countries.length);
 
-            flag.position.copy(position);
-            flag.scale.set(0.16, 0.10, 1);
-            flag.renderOrder = 10;
+        countries.forEach((country, index) => {
 
-            scene.add(flag);
+            const code = country.codes?.alpha_2;
+            if (!code) return;
 
-            console.log("Drapeau affiché :", country.name.common);
-        };
+        
+            const angle = (index / countries.length) * Math.PI * 2;
 
-        image.onerror = () => {
-            console.error("Impossible de charger le drapeau :", country.name.common);
-        };
-    });
+            const rayon = 1.35;
+
+            const position = new THREE.Vector3(
+                rayon * Math.cos(angle),
+                rayon * Math.sin(angle),
+                0.2
+            );
+
+            
+            const image = new Image();
+            image.crossOrigin = "anonymous";
+
+            image.src = `https://flagcdn.com/w160/${code.toLowerCase()}.png`;
+
+            image.onload = () => {
+
+                const texture = new THREE.Texture(image);
+                texture.colorSpace = THREE.SRGBColorSpace;
+                texture.needsUpdate = true;
+
+                const material = new THREE.SpriteMaterial({
+                    map: texture,
+                    transparent: true,
+                    depthTest: false
+                });
+
+                const flag = new THREE.Sprite(material);
+
+                flag.position.copy(position);
+                flag.scale.set(0.16, 0.10, 1);
+
+                flag.renderOrder = 10;
+
+                scene.add(flag);
+
+                console.log("Drapeau affiché :", country.names.common);
+            };
+
+            image.onerror = () => {
+                console.error(
+                    "Impossible de charger le drapeau :",
+                    country.names.common
+                );
+            };
+        });
+
+    } catch (error) {
+        console.error("Erreur API :", error);
+    }
 }
 
-               
-
 getCountries();
+
+
