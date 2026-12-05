@@ -186,11 +186,6 @@ async function getCountries() {
     });
 }
 
-getCountries();
-
                
-        console.error("Erreur API :", error);
-    }
-}
 
 getCountries();
