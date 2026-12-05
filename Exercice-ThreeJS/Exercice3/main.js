@@ -118,77 +118,77 @@ getMyPosition();
 
 
 
+
 async function getCountries() {
-    try {
-        const response = await fetch(
-            "https://restcountries.com/v3.1/all?fields=name,cca2,capital,flags"
+    const countries = [
+        { cca2: "FR", name: { common: "France" } },
+        { cca2: "CM", name: { common: "Cameroun" } },
+        { cca2: "US", name: { common: "États-Unis" } },
+        { cca2: "CA", name: { common: "Canada" } },
+        { cca2: "BR", name: { common: "Brésil" } },
+        { cca2: "DE", name: { common: "Allemagne" } },
+        { cca2: "ES", name: { common: "Espagne" } },
+        { cca2: "IT", name: { common: "Italie" } },
+        { cca2: "JP", name: { common: "Japon" } },
+        { cca2: "MA", name: { common: "Maroc" } },
+        { cca2: "CN", name: { common: "Chine" } },
+        { cca2: "GB", name: { common: "Royaume-Uni" } },
+        { cca2: "SN", name: { common: "Sénégal" } },
+        { cca2: "CI", name: { common: "Côte d'Ivoire" } }
+    ];
+
+    console.log("Nombre de pays affichés :", countries.length);
+
+    countries.forEach((country, index) => {
+
+        const code = country.cca2;
+
+        const angle = (index / countries.length) * Math.PI * 2;
+        const rayon = 1.35;
+
+        const position = new THREE.Vector3(
+            rayon * Math.cos(angle),
+            rayon * Math.sin(angle),
+            0.2
         );
 
-        if (!response.ok) {
-            throw new Error(`Erreur HTTP : ${response.status}`);
-        }
+        const image = new Image();
+        image.crossOrigin = "anonymous";
 
-        const result = await response.json();
+        image.src = `https://flagcdn.com/w160/${code.toLowerCase()}.png`;
 
-        const paysChoisis = [
-            "FR", "CM", "US", "CA", "BR",
-            "DE", "ES", "IT", "JP", "MA",
-            "CN", "GB", "SN", "CI"
-        ];
+        image.onload = () => {
 
-        const countries = paysChoisis
-            .map(code => result.find(country => country.cca2 === code))
-            .filter(Boolean);
+            const texture = new THREE.Texture(image);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.needsUpdate = true;
 
-        console.log("Nombre de pays affichés :", countries.length);
+            const material = new THREE.SpriteMaterial({
+                map: texture,
+                transparent: true,
+                depthTest: false
+            });
 
-        countries.forEach((country, index) => {
+            const flag = new THREE.Sprite(material);
 
-            const code = country.cca2;
-            if (!code) return;
+            flag.position.copy(position);
+            flag.scale.set(0.16, 0.10, 1);
+            flag.renderOrder = 10;
 
-            const angle = (index / countries.length) * Math.PI * 2;
-            const rayon = 1.35;
+            scene.add(flag);
 
-            const position = new THREE.Vector3(
-                rayon * Math.cos(angle),
-                rayon * Math.sin(angle),
-                0.2
-            );
+            console.log("Drapeau affiché :", country.name.common);
+        };
 
-            const image = new Image();
-            image.crossOrigin = "anonymous";
-            image.src = `https://flagcdn.com/w160/${code.toLowerCase()}.png`;
+        image.onerror = () => {
+            console.error("Impossible de charger le drapeau :", country.name.common);
+        };
+    });
+}
 
-            image.onload = () => {
+getCountries();
 
-                const texture = new THREE.Texture(image);
-                texture.colorSpace = THREE.SRGBColorSpace;
-                texture.needsUpdate = true;
-
-                const material = new THREE.SpriteMaterial({
-                    map: texture,
-                    transparent: true,
-                    depthTest: false
-                });
-
-                const flag = new THREE.Sprite(material);
-
-                flag.position.copy(position);
-                flag.scale.set(0.16, 0.10, 1);
-                flag.renderOrder = 10;
-
-                scene.add(flag);
-
-                console.log("Drapeau affiché :", country.name.common);
-            };
-
-            image.onerror = () => {
-                console.error("Impossible de charger le drapeau :", country.name.common);
-            };
-        });
-
-    } catch (error) {
+               
         console.error("Erreur API :", error);
     }
 }
